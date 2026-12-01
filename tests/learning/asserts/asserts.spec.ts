@@ -43,14 +43,37 @@ test.describe("Asserts - Testing with Playwright", () => {
       searchValue,
     );
   });
+
   test("Soft Assert", async ({ page }) => {
     const dashboardPage = new DashboardPage(page);
     const dashboardHeader = page.locator("#welcome-page-header");
 
+    // ! Následující assert je neúspěšný, pokud toto vadí v CICD, skipni tento test pomocí test.skip
     await expect
-    .soft(dashboardHeader, "[SOFT]Dashboard Title Has Text")
-    .toHaveText("Vítej");
+      .soft(dashboardHeader, "[SOFT] Dashboard Title has Text")
+      .toHaveText("Vítej");
 
-    await dashboardPage.clickProjects();
+    await dashboardPage.clickProfile();
   });
+
+  test("Negative Asserts", async ({ page }) => {
+    const dashboardPage = new DashboardPage(page);
+    await dashboardPage.logout();
+
+    const errorDiv = page.locator(".alert");
+    const usernameInput = page.locator("#username");
+
+    // * Positivní assert zde děláme z toho důvodu, aby následující negativní assert nebyl pass ještě před načtením login page.
+    await expect(usernameInput, "[WAIT] Username is displayed").toBeVisible();
+    await expect(
+      errorDiv,
+      "[NEG] Error div is not displayed",
+    ).not.toBeVisible(); // ? Varování je z ESlint, který nám doporučuje alternativní assert toBeHidden().
+  });
+});
+
+// * Test mimo DESCRIBE!
+test("Page Objects Asserts", async ({ page }) => {
+  const loginPage = new LoginPage(page);
+  await loginPage.open().then((login) => login.assertLoginHeader("Login"));
 });
