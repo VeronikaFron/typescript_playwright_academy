@@ -1,21 +1,18 @@
-// tests/learning/api/api_reusing_data.spec.ts
-
 import { test, expect } from "@playwright/test";
-import { faker } from "@faker-js/faker";
 
-test("Reusing Data Between API Calls", async ({ request }) => {
-  const username =
-    faker.internet.username() + "_" + faker.number.int({ max: 10_000_000 });
-  const email = faker.internet.exampleEmail();
+test("Exercise: Assert response body", async ({ request }) => {
+  const response = await request.get(
+    "https://tegb-backend-877a0b063d29.herokuapp.com/eshop/4",
+  );
+  const responseBody = await response.json();
 
-  await request.post(
-    "https://tegb-backend-877a0b063d29.herokuapp.com/eshop/register",
-    {
-      data: {
-        username,
-        password: "123456",
-        email: email,
-      },
-    },
+  expect(responseBody, "responseBody has property userId").toHaveProperty(
+    "userId",
+  );
+  expect(typeof responseBody.active, "responseBody.active is a number").toBe(
+    "number",
+  );
+  expect(responseBody.username, "responseBody.username have a value").toBe(
+    "petrfifka",
   );
 });
